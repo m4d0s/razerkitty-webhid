@@ -1,17 +1,136 @@
-.controlTabs {
-  max-width: 10cm;
+:root {
+  --bg: #f3f0fa;
+  --card: #ffffff;
+  --text: #2b2638;
+  --muted: #6e6880;
+  --accent: #7a4fd6;
+  --border: #ddd6ec;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 15px/1.45 "Segoe UI", system-ui, sans-serif;
+}
+
+main {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
+}
+
+h1 {
+  font-size: 1.6rem;
+  margin: 0 0 1rem;
+}
+
+code {
+  background: #ece7f7;
+  padding: 0 0.25em;
+  border-radius: 3px;
+}
+
+.notice {
+  background: #fff6d6;
+  border: 1px solid #ecd78a;
+  border-radius: 8px;
+  padding: 0.6rem 1rem;
+  margin-bottom: 1rem;
+}
+
+.notice p {
+  margin: 0.3rem 0;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1rem;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.75rem 1rem;
+  margin-bottom: 1rem;
+}
+
+.toolbar .group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+button, select {
+  font: inherit;
+  border: 1px solid var(--border);
+  background: #faf8fe;
+  color: var(--text);
+  border-radius: 6px;
+  padding: 0.3rem 0.7rem;
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+button:disabled, select:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+#controlTabs.ui-tabs {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0;
+  font: inherit;
+  background: var(--card);
+}
+
+#controlTabs .ui-tabs-nav {
+  background: none;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  border-radius: 10px 10px 0 0;
 }
 
 .ui-tabs-panel {
-  background: #dde5ee !important;
+  background: var(--card) !important;
+  padding: 1.25rem !important;
+}
+
+.hint {
+  color: var(--muted);
+  margin-top: 0;
+}
+
+.sliderRow {
+  display: grid;
+  grid-template-columns: 10rem 1fr;
+  align-items: center;
+  margin: 1rem 0.5rem;
 }
 
 .controlBox {
   text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--muted);
 }
 
 .allControl {
   grid-area: allControl;
+  color: var(--text);
+  font-weight: 600;
 }
 
 .leftEarControl {
@@ -33,7 +152,8 @@
 .controlGrid {
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;
-  grid-template-rows: 1fr 1fr 1fr;
+  grid-template-rows: auto auto auto;
+  row-gap: 1rem;
   grid-template-areas:
     "leftEarControl . rightEarControl"
     ". allControl . "

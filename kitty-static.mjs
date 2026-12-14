@@ -71,10 +71,14 @@ pickrAll.on('change', (color, instance) => {
 });
 
 function createPickr(element) {
-  var pickr_config = pickr_config_template;
-  pickr_config['el'] = element;
+  var pickr_config = Object.assign({}, pickr_config_template, { el: element });
 
   return Pickr.create(pickr_config);
+}
+
+// current colour of each zone: [leftEar, rightEar, leftCup, rightCup], each [r, g, b, a]
+function getColors() {
+  return pickrSingle.map(item => item.getColor().toRGBA());
 }
 
 function updateColor() {
@@ -139,4 +143,4 @@ function loadSettings() {
   }
 }
 
-export { enableControls, disableControls, updateColor, saveSettings, loadSettings };
+export { enableControls, disableControls, updateColor, getColors, saveSettings, loadSettings };

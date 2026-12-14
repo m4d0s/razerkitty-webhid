@@ -16,6 +16,11 @@ function getCookie(cname) {
   return "";
 }
 
+// without max-age cookies are session-only and profiles vanish when the browser closes
+function setCookie(cookieName, value) {
+  document.cookie = cookieName + "=" + value + "; max-age=" + (10 * 365 * 24 * 60 * 60) + "; SameSite=Lax";
+}
+
 function deleteCookie(cookieName) {
   document.cookie = cookieName + "=; expires=Thu, 01 Jan 1970 00:00:00 UTC";
 }
@@ -24,4 +29,4 @@ const scale = (num, in_min, in_max, out_min, out_max) => {
   return (num - in_min) * (out_max - out_min) / (in_max - in_min) + out_min;
 }
 
-export { getCookie, deleteCookie, scale };
+export { getCookie, setCookie, deleteCookie, scale };

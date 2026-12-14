@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Kitty Lighting Controller</title>
 
-    <meta http-equiv="origin-trial" content="ArEY8HXqO3UHT/LaJ3G1qtRFUWqH39Vk8NJaygMP/PRSJ/IfzmJstkFsVICsmMZCcRY3SlPRBhP1a8sDGqaiYwUAAABSeyJvcmlnaW4iOiJodHRwczovL3NhcmFoZW1tLmdpdGh1Yi5pbzo0NDMiLCJmZWF0dXJlIjoiV2ViSElEIiwiZXhwaXJ5IjoxNjE0MTI0Nzk5fQ==">
-
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script> 
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
     <link rel="stylesheet" href="https://ajax.googleapis.com/ajax/libs/jqueryui/1.12.1/themes/smoothness/jquery-ui.css">
-    <script src="https://ajax.googleapis.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js"></script> 
+    <script src="https://ajax.googleapis.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@simonwep/pickr/dist/themes/classic.min.css"/> <!-- 'classic' theme -->
     <script src="https://cdn.jsdelivr.net/npm/@simonwep/pickr/dist/pickr.min.js"></script>
 
@@ -17,39 +17,65 @@
 
     <link rel="stylesheet" href="kittycontrol.css"/>
   </head>
-  <body style='background-color: #cdeeff'>
-    <h1>Razer Kraken Kitty Edition Controller</h1>
-    <div style='display: none' id='instructions'><p>This tool relies on WebHID, which requires Chrome 86 or higher or another Chromium-based browser supporting the WebHID origin trial.<p>If you are using a Chromium-based browser and you see this message, try visiting chrome://flags/#enable-experimental-web-platform-features and enabling "Experimental Web Platform Features", then restart your browser to enable this functionality. Please file a GitHub issue if this occurs so it can be looked into.</p></div>
-    <div style='display: none' id='warnings'></div>
-    <div id='controls'>
-      <button id="connect-button">Connect</button> <button id="save-button" disabled=true>Save</button> <button id="saveas-button" disabled=true>Save As</button> <button id="delete-button" disabled=true>Delete</button> <button id="revert-button" disabled=true>Revert</button><br><br>
-      Current Profile: <select id='profileSelect' disabled=true>
-      </select><br><br>
-      <div id='controlTabs'>
-        <ul>
-          <li><a href="#controlTabs-1">Static Colours</a></li>
-          <li><a href="#controlTabs-2">Spectrum Cycling</a></li>
-        </ul>
-        <div id="controlTabs-1">
-          <div class='controlGrid'>
-            <div class="controlBox leftEarControl">Left Ear Colour: <div class="colorPaletteEarLeft"></div></div>
-            <div class="controlBox rightEarControl">Right Ear Colour: <div class="colorPaletteEarRight"></div></div>
-            <div class="controlBox allControl">All Colours <div class="colorPaletteAll"></div></div>
-            <div class="controlBox leftCupControl">Left Cup Colour: <div class="colorPaletteCupLeft"></div></div>
-            <div class="controlBox rightCupControl">Right Cup Colour: <div class="colorPaletteCupRight"></div></div>
+  <body>
+    <main>
+      <h1>Kraken Kitty Lighting</h1>
+
+      <div class="notice" style="display: none" id="instructions">
+        <p><strong>This browser can't talk to the headset.</strong> The tool uses WebHID, which Firefox and Safari don't support.</p>
+        <p>Open this page in Chrome, Edge, Opera or Yandex Browser (version 89 or newer).</p>
+        <p>Already using one of those? Make sure the page is opened from <code>http://localhost</code> (run <code>start-server.bat</code>) or over https, not as a local file.</p>
+      </div>
+      <div class="notice" style="display: none" id="warnings"></div>
+
+      <div id="controls">
+        <section class="toolbar">
+          <button id="connect-button" class="primary">Connect</button>
+          <span class="group">
+            <label for="profileSelect">Profile</label>
+            <select id="profileSelect" disabled=true></select>
+          </span>
+          <span class="group">
+            <button id="save-button" disabled=true>Save</button>
+            <button id="saveas-button" disabled=true>Save As</button>
+            <button id="revert-button" disabled=true>Revert</button>
+            <button id="delete-button" disabled=true>Delete</button>
+          </span>
+          <span class="group">
+            <button id="export-button" title="Download all profiles as a JSON file">Export</button>
+            <button id="import-button" title="Restore profiles from a JSON file">Import</button>
+            <input type="file" id="import-file" accept=".json,application/json" hidden>
+          </span>
+        </section>
+
+        <div id="controlTabs">
+          <ul>
+            <li><a href="#controlTabs-1">Static</a></li>
+            <li><a href="#controlTabs-2">Spectrum</a></li>
+            <li><a href="#controlTabs-3">Breathing</a></li>
+          </ul>
+          <div id="controlTabs-1">
+            <div class="controlGrid">
+              <div class="controlBox leftEarControl">Left ear<div class="colorPaletteEarLeft"></div></div>
+              <div class="controlBox rightEarControl">Right ear<div class="colorPaletteEarRight"></div></div>
+              <div class="controlBox allControl">All zones<div class="colorPaletteAll"></div></div>
+              <div class="controlBox leftCupControl">Left cup<div class="colorPaletteCupLeft"></div></div>
+              <div class="controlBox rightCupControl">Right cup<div class="colorPaletteCupRight"></div></div>
+            </div>
+          </div>
+          <div id="controlTabs-2">
+            <div class="sliderRow"><span>Speed</span><div id="spectrumSpeed"></div></div>
+            <div class="sliderRow"><span>Hue offset</span><div id="spectrumHueOffset"></div></div>
+            <div class="sliderRow"><span>Saturation</span><div id="spectrumSat"></div></div>
+            <div class="sliderRow"><span>Brightness</span><div id="spectrumBright"></div></div>
+          </div>
+          <div id="controlTabs-3">
+            <p class="hint">Fades the colours from the Static tab in and out.</p>
+            <div class="sliderRow"><span>Speed</span><div id="breathSpeed"></div></div>
+            <div class="sliderRow"><span>Minimum brightness</span><div id="breathMin"></div></div>
           </div>
         </div>
-        <div id="controlTabs-2">
-          Speed
-          <div id="spectrumSpeed" style='margin-top: 0.4cm'></div>
-          Hue Offset
-          <div id="spectrumHueOffset" style='margin-top: 0.4cm'></div>
-          Saturation
-          <div id="spectrumSat" style='margin-top: 0.4cm'></div>
-          Brightness
-          <div id="spectrumBright" style='margin-top: 0.4cm'></div>
-        </div>
       </div>
-    </div>
+    </main>
   </body>
 </html>

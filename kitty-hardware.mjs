@@ -1,21 +1,37 @@
 import * as UI from './kitty-ui.mjs';
 
-// not yet implemented for devices without serial numbers
-// https://bugs.chromium.org/p/chromium/issues/detail?id=958918
-//navigator.hid.addEventListener("connect", event => {
-//  alert("connected");
-//});
+const vendorId = 0x1532; // Razer
+const productId = 0x0f19;  // Kraken Kitty Edition
 
-navigator.hid.addEventListener("disconnect", event => {
-  UI.handleDisconnect();
-});
+function isKitty(device) {
+  return device.vendorId === vendorId && device.productId === productId;
+}
 
-async function openDevice() {
-  const vendorId = 0x1532; // Razer
-  const productId = 0x0f19;  // Kraken Kitty Edition
+if (navigator.hid !== undefined) {
+  navigator.hid.addEventListener("disconnect", event => {
+    if (isKitty(event.device)) {
+      UI.handleDisconnect(event.device);
+    }
+  });
 
+  // headset plugged in again after it was allowed once: reconnect by itself
+  navigator.hid.addEventListener("connect", event => {
+    if (isKitty(event.device)) {
+      UI.autoConnect(event.device);
+    }
+  });
+}
+
+// returns a headset the user has already allowed for this site, without a prompt
+async function findPairedDevice() {
   const device_list = await navigator.hid.getDevices();
-  let device = device_list.find(d => d.vendorId === vendorId && d.productId === productId);
+  return device_list.find(isKitty) || null;
+}
+
+async function openDevice(device) {
+  if (!device) {
+    device = await findPairedDevice();
+  }
 
   if (!device) {
     let devices = await navigator.hid.requestDevice({
@@ -33,7 +49,33 @@ async function openDevice() {
    return device;
 }
 
+// the spectrum effect can fire faster than the headset accepts reports;
+// keep only the newest colour instead of queueing them all up
+let sending = false;
+let pending = null;
+
 async function changeColor(device, rgba_array) {
+  if (!device || !device.opened) return;
+  if (sending) {
+    pending = [device, rgba_array];
+    return;
+  }
+  sending = true;
+  try {
+    await sendColor(device, rgba_array);
+  } catch (e) {
+    console.error("Failed to send colour to headset:", e);
+  } finally {
+    sending = false;
+  }
+  if (pending) {
+    const [d, c] = pending;
+    pending = null;
+    changeColor(d, c);
+  }
+}
+
+async function sendColor(device, rgba_array) {
   var left_ear = rgba_array[0];
   var right_ear = rgba_array[1];
   var left_cup = rgba_array[2];
@@ -67,4 +109,4 @@ async function changeColor(device, rgba_array) {
   await device.sendFeatureReport(reportId, data);
 }
 
-export { openDevice, changeColor };
+export { openDevice, findPairedDevice, changeColor };
